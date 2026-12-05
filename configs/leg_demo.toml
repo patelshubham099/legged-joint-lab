@@ -1,0 +1,35 @@
+# Example configuration for `jointlab simulate --config configs/leg_demo.toml`
+# and `jointlab size --config configs/leg_demo.toml`. All SI units.
+
+[gait]
+body_mass_share = 2.5   # kg carried by this leg (sets the ground-reaction force)
+period = 0.5            # s per step cycle
+duty = 0.5              # stance fraction
+step_length = 0.12      # m
+step_height = 0.06      # m
+ground_y = -0.33        # m, treadmill surface relative to the hip
+
+[actuator]
+sizing_margin = 1.5           # torque margin applied to the gait demand when sizing
+backlash_deg = 0.0
+transmission_stiffness = 4000.0  # N m/rad, output side
+# ratio_override = [6.0, 12.0]   # uncomment to force hip/knee gear ratios
+
+[control]
+controller = "impedance"   # impedance | computed-torque | pid
+stiffness = 1500.0         # task-space N/m
+damping = 40.0             # task-space N s/m
+kp = 900.0
+kd = 60.0
+ki = 20.0
+
+[sim]
+t_end = 3.0
+dt = 0.001
+estimator = "kalman"       # kalman | finite-difference | perfect
+push_force = [25.0, 0.0]   # N, applied at the foot
+push_time = 1.6
+push_width = 0.05
+encoder_counts = 4096
+gyro_noise = 0.02
+seed = 0

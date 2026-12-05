@@ -1,0 +1,41 @@
+name: Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  examples:
+    name: Run examples and upload plots
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Run all examples
+        run: |
+          mkdir -p artifacts/images
+          for f in examples/0*.py; do
+            echo "::group::$f"
+            python "$f" artifacts/images
+            echo "::endgroup::"
+          done
+      - name: CLI smoke run
+        run: |
+          jointlab size --config configs/leg_demo.toml | tee artifacts/sizing.json
+          jointlab sweep --plot artifacts/images/cli_sweep.png
+          jointlab cycloid-profile --csv artifacts/cycloid.csv --dxf artifacts/cycloid.dxf
+          jointlab simulate --controller computed-torque --t-end 2 --plots --gif --out artifacts/images
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example-plots
+          path: |
+            artifacts/
+            docs/cad/

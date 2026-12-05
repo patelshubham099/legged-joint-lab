@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Legged Joint Lab - from gear design to robot control</title>
+  <meta name="description" content="Interactive dashboard: actuator & gearbox design, kinematics, dynamics, control and state estimation for a 2-DOF robot leg." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Robotics portfolio · Shubham Patel</p>
+      <h1>Legged Joint Lab</h1>
+      <p class="lead">From gear design to robot control: a 2-DOF leg whose actuators are
+        <em>sized from its own dynamics</em> - planetary / cycloidal / harmonic reducers,
+        BLDC motors, kinematics, rigid-body dynamics, trajectory planning, impedance control
+        and Kalman filtering, all in one open Python stack.</p>
+      <div class="cta">
+        <a class="btn primary" href="#live">Play with the live leg</a>
+        <a class="btn" href="#results">Simulation results</a>
+        <a class="btn ghost" href="https://github.com/patelshubham099/legged-joint-lab">GitHub repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="live" class="card">
+      <div class="card-head">
+        <h2>Live simulation</h2>
+        <p>Runs in your browser (JavaScript port of the Python plant): two-inertia geared
+          actuators with transmission compliance, backlash, Coulomb + load-dependent friction and
+          current / back-EMF limits, penalty ground contact on a treadmill. The controller only sees a
+          quantised 4096-count encoder through an α-β (steady-state Kalman) filter. Drag the target in
+          <b>Hold</b> mode, hit <b>Push</b> to test disturbance rejection, or crank the gear ratio and
+          watch transparency (and impedance tracking) degrade as reflected inertia grows with N².</p>
+      </div>
+      <div class="live-grid">
+        <div class="canvas-box">
+          <canvas id="leg" width="560" height="520"></canvas>
+          <div class="badges">
+            <span id="b-mode" class="badge">gait</span>
+            <span id="b-sat" class="badge warn hidden">current limit!</span>
+            <span id="b-contact" class="badge ok hidden">contact</span>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" id="task-seg">
+            <button data-task="gait" class="active">Gait</button>
+            <button data-task="hold">Hold / drag</button>
+          </div>
+          <label>Controller
+            <select id="ctrl">
+              <option value="impedance">Task-space impedance</option>
+              <option value="ct">Computed torque</option>
+              <option value="pid">Joint PID + gravity comp.</option>
+            </select>
+          </label>
+          <label>Motor
+            <select id="motor"></select>
+          </label>
+          <div class="slider"><span><em>Gear ratio</em><b id="v-ratio"></b></span>
+            <input id="ratio" type="range" min="1" max="40" step="0.5" value="9" /></div>
+          <div class="slider"><span><em>Stiffness K [N/m]</em><b id="v-k"></b></span>
+            <input id="k" type="range" min="100" max="5000" step="50" value="1500" /></div>
+          <div class="slider"><span><em>Damping ratio ζ</em><b id="v-zeta"></b></span>
+            <input id="zeta" type="range" min="0.1" max="2" step="0.05" value="0.7" /></div>
+          <div class="slider"><span><em>Backlash [°]</em><b id="v-bl"></b></span>
+            <input id="bl" type="range" min="0" max="3" step="0.1" value="0" /></div>
+          <div class="slider"><span><em>Gearbox friction [N·m]</em><b id="v-fr"></b></span>
+            <input id="fr" type="range" min="0" max="1.5" step="0.05" value="0.15" /></div>
+          <div class="slider"><span><em>Gait period [s]</em><b id="v-per"></b></span>
+            <input id="per" type="range" min="0.3" max="1.2" step="0.05" value="0.5" /></div>
+          <div class="slider"><span><em>Body load per leg [kg]</em><b id="v-mass"></b></span>
+            <input id="mass" type="range" min="0" max="8" step="0.25" value="2.5" /></div>
+          <div class="row">
+            <button id="push" class="btn primary small">Push (30 N)</button>
+            <button id="pause" class="btn small">Pause</button>
+            <button id="reset" class="btn small ghost">Reset</button>
+          </div>
+          <div class="stats">
+            <div><small>Reflected inertia</small><b id="s-jr">-</b></div>
+            <div><small>Peak output torque</small><b id="s-tpk">-</b></div>
+            <div><small>Max output speed</small><b id="s-wmax">-</b></div>
+            <div><small>RMS tip error (2 s)</small><b id="s-err">-</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="scopes">
+        <div><h4>Tip tracking error [mm]</h4><canvas id="scope-err" width="520" height="140"></canvas></div>
+        <div><h4>Joint torque [N·m] <span class="legend"><i class="c0"></i>hip <i class="c1"></i>knee</span></h4><canvas id="scope-tau" width="520" height="140"></canvas></div>
+      </div>
+    </section>
+
+    <section id="sizing" class="card">
+      <div class="card-head">
+        <h2>Actuators sized from the robot's dynamics</h2>
+        <p>Inverse dynamics (RNEA) of the stepping gait with its ground-reaction force gives each
+          joint's torque/speed demand. A gear-ratio sweep (including the rotor's own reflected
+          inertia) prefers quasi-direct drive: the lightest motor that works with a single
+          planetary stage, at the feasible ratio with the lowest reflected inertia. Real tooth
+          counts are then found and checked for ISO 6336-style bending/contact safety.</p>
+      </div>
+      <div id="sizing-table" class="table-wrap"><p class="muted">Loading data.json…</p></div>
+      <div id="ctrl-table" class="table-wrap"></div>
+    </section>
+
+    <section id="results">
+      <h2 class="section-title">Simulation results <small>(generated by CI from the Python models)</small></h2>
+      <div class="plots">
+        <figure class="card wide"><iframe loading="lazy" src="plots/leg_animation.html"></iframe><figcaption>Animated leg: impedance control on a treadmill with a lateral push.</figcaption></figure>
+        <figure class="card wide"><iframe loading="lazy" src="plots/controllers.html"></iframe><figcaption>Impedance vs computed-torque vs PID with identical hardware and sensors.</figcaption></figure>
+        <figure class="card wide"><iframe loading="lazy" src="plots/time_series.html" class="tall"></iframe><figcaption>Joint torques, motor currents and ground reaction forces.</figcaption></figure>
+        <figure class="card wide"><iframe loading="lazy" src="plots/sweep.html"></iframe><figcaption>Gear-ratio sweep and Pareto front for the knee actuator.</figcaption></figure>
+        <figure class="card"><iframe loading="lazy" src="plots/requirements.html"></iframe><figcaption>Gait demand vs selected actuator torque-speed envelopes.</figcaption></figure>
+        <figure class="card"><iframe loading="lazy" src="plots/estimation.html"></iframe><figcaption>Kalman filter vs finite-difference velocity from a 4096-count encoder + gyros.</figcaption></figure>
+        <figure class="card"><iframe loading="lazy" src="plots/cycloid.html"></iframe><figcaption>Cycloidal disc profile with undercut checks (exportable to CSV/DXF).</figcaption></figure>
+        <figure class="card"><iframe loading="lazy" src="plots/workspace.html"></iframe><figcaption>Workspace and manipulability; the gait avoids the singular straight knee.</figcaption></figure>
+        <figure class="card wide"><iframe loading="lazy" src="plots/joint_step.html"></iframe><figcaption>Single actuator (scipy ODE): with backlash, a link-velocity D-term rattles while motor-encoder (collocated) damping is clean; plus an impact in impedance mode.</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <p>MIT licensed · Built with numpy, scipy, matplotlib and Plotly · Source:
+      <a href="https://github.com/patelshubham099/legged-joint-lab">patelshubham099/legged-joint-lab</a></p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
