@@ -146,9 +146,17 @@ because feeding the noisy D-term into a compliant transmission excites its reson
 
 **Actuator (output-referred, two-inertia):**
 
-$$J_r\ddot\varphi = N K_t i - \tau_t - \tau_f,\qquad \tau_t = k\,\mathrm{dz}(\varphi-q,\,b) + c(\dot\varphi-\dot q),\qquad J_r = N^2 (J_\text{rotor}+J_\text{gear})$$
 
-$$\tau_f = \big(\tau_c + (1-\eta)\lvert\tau_t\rvert\big)\tanh(\dot\varphi/\omega_\epsilon) + b_v\dot\varphi,\qquad |i|\le I_\text{pk},\; |i|R + K_e|\omega| \le V$$
+```math
+J_r\ddot\varphi = N K_t i - \tau_t - \tau_f,\qquad \tau_t = k\,\mathrm{dz}(\varphi-q,\,b) + c(\dot\varphi-\dot q),\qquad J_r = N^2 (J_\text{rotor}+J_\text{gear})
+```
+
+
+
+```math
+\tau_f = \big(\tau_c + (1-\eta)\lvert\tau_t\rvert\big)\tanh(\dot\varphi/\omega_\epsilon) + b_v\dot\varphi,\qquad |i|\le I_\text{pk},\; |i|R + K_e|\omega| \le V
+```
+
 
 **Planetary (ring fixed, sun in, carrier out):** $i = 1 + Z_r/Z_s$, $Z_r = Z_s + 2Z_p$,
 $(Z_s+Z_r)/n_p\in\mathbb{Z}$, $(Z_s+Z_p)\sin(\pi/n_p) > Z_p+2$.
@@ -157,12 +165,12 @@ Train efficiency $\eta = (1+k\eta_0)/(1+k)$ and back-drive efficiency $\eta_b = 
 with $k = Z_r/Z_s$, $\eta_0 = \eta_{sp}\eta_{pr}$, times $(1-\text{bearing/churning losses})$.
 
 **Cycloidal disc** ($N$ pins, $R$, $R_r$, $E$):
-$\psi = \operatorname{atan2}(\sin((1-N)t),\; R/(EN) - \cos((1-N)t))$,
+$\psi = \mathrm{atan2}(\sin((1-N)t),\  R/(EN) - \cos((1-N)t))$,
 $x = R\cos t - R_r\cos(t+\psi) - E\cos Nt$, $y = -R\sin t + R_r\sin(t+\psi) + E\sin Nt$; ratio $N-1$.
 The profile is valid if $EN/R<1$ and $R_r < \rho_\text{min,convex}$ of the pitch curve.
 
 **Gear strength (simplified ISO 6336 structure):**
-$\sigma_F = F_t K_A K_v K_{F\beta}/(b\,m\,Y)$ (Lewis Y),
+$\sigma_F = F_t K_A K_v K_{F\beta}/(b\ m\ Y)$ (Lewis Y),
 $\sigma_H = Z_H Z_E Z_\varepsilon\sqrt{\tfrac{F_t}{b d_1}\tfrac{u\pm1}{u}}\sqrt{K_A K_v K_{H\beta}}$,
 $S_F = 2\sigma_{F\lim}/\sigma_F$, $S_H = \sigma_{H\lim}/\sigma_H$. Life factors are 1 and the
 material limits are indicative. **This is a screening tool, not a certified rating.**
